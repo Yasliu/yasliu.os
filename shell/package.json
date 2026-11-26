@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "bundle": "esbuild src/main.ts --bundle --format=esm --platform=neutral --target=esnext --external:gi://* --external:cairo --external:system --outfile=dist/shell.js --log-level=warning",
     "build": "node ../tools/build.mjs && npm run typecheck && npm run bundle",
-    "test": "node ../tools/build.mjs --check && node ../test/hypr-lua.test.mjs && node ../test/scripts.test.mjs && node ../test/compositor.test.mjs && node ../test/dial.test.mjs",
+    "test": "node ../tools/build.mjs --check && node ../test/hypr-lua.test.mjs && node ../test/scripts.test.mjs && node ../test/compositor.test.mjs && node ../test/gjs.test.mjs",
     "render": "esbuild ../test/shell/render.ts --bundle --format=esm --platform=neutral --target=esnext --external:gi://* --external:cairo --external:system --outfile=dist/render.js --log-level=warning && YASLIU_HEADLESS=1 gjs -m dist/render.js"
   },
   "devDependencies": {

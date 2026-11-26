@@ -1,6 +1,98 @@
-/* The shell app's look. tokens in double braces are filled in from tokens/tokens.json by tools/build.mjs. GTK3 CSS: shadows and
-   repeating gradients work; filters, backdrop-filter, conic gradients and clip-path do not. */
+/* The shell app's look. Tokens in double braces are filled in from tokens/tokens.json by tools/build.mjs.
+   GTK3 CSS: box-shadow, text-shadow, multiple background layers and repeating gradients work; filters,
+   backdrop-filter, conic gradients and clip-path do not, so glows are built from shadows. */
 * { font-family: "{{font.body}}", "{{font.cjk}}", monospace; font-size: 14px; color: {{ink}}; text-shadow: none; box-shadow: none; }
 
 /* every summoned surface is transparent; what you see is the panels inside it */
 window.surface, window.surface > * { background-color: transparent; background-image: none; }
+.scrim { background-color: rgba(4, 4, 4, 0.66); }
+
+/* ───── the panel: three dots, a title, a meta word, and four red corner brackets ───── */
+.panel {
+  background-color: {{surface}};
+  border: 1px solid {{line}};
+  background-image:
+    linear-gradient({{red}}, {{red}}), linear-gradient({{red}}, {{red}}),
+    linear-gradient({{red}}, {{red}}), linear-gradient({{red}}, {{red}}),
+    linear-gradient({{red}}, {{red}}), linear-gradient({{red}}, {{red}}),
+    linear-gradient({{red}}, {{red}}), linear-gradient({{red}}, {{red}});
+  background-size: 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px;
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  background-repeat: no-repeat;
+}
+.panel.hot { border-color: {{line-hot}}; box-shadow: {{hot-glow}}; }
+.panel-head { min-height: 28px; padding: 0 12px; border-bottom: 1px solid {{line}}; }
+.panel-title { font-size: 12px; color: {{ink}}; margin-left: 8px; }
+.panel-meta { font-size: 12px; color: {{dim}}; }
+.dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: {{mute}}; margin-right: 5px; }
+.dot.red { background-color: {{red}}; box-shadow: 0 0 8px {{red}}; }
+.panel-body { padding: 12px 16px; }
+
+.display { font-family: "{{font.display}}", "{{font.body}}"; font-weight: 800; color: {{ink}}; text-shadow: {{text-glow}}; }
+.display.red { color: {{red}}; }
+.dim { color: {{dim}}; }
+.dim2 { color: {{ink-2}}; }
+.red-2 { color: {{red-2}}; }
+.amber { color: {{amber}}; }
+.green { color: {{green}}; }
+.blue { color: {{blue}}; }
+.small { font-size: 12px; }
+.bold { font-weight: 700; }
+
+/* ───── clock ───── */
+.time { font-size: 92px; }
+.ampm { font-size: 24px; margin-bottom: 14px; margin-left: 6px; }
+progressbar trough { background-color: {{line}}; border: none; border-radius: 0; min-height: 4px; }
+progressbar progress { background-color: {{red}}; border: none; border-radius: 0; min-height: 4px; box-shadow: 0 0 8px {{red}}; }
+progressbar.late progress { background-color: {{amber}}; box-shadow: 0 0 8px {{amber}}; }
+
+/* ───── lists (tasks, launcher results) ───── */
+list, listbox { background-color: transparent; }
+row, list row { padding: 5px 8px; border: none; background-color: transparent; outline: none; }
+row:hover { background-color: {{surface-2}}; }
+row:selected, row.hit { background-color: {{wash}}; box-shadow: inset 2px 0 0 {{red}}; }
+row:selected label, row.hit label { color: {{ink}}; }
+.task-box { color: {{dim}}; margin-right: 8px; }
+.task-done label { color: {{dim}}; }
+.tag { font-size: 11px; padding: 0 6px; border: 1px solid {{line-hot}}; color: {{red-2}}; margin-left: 8px; }
+.kind { font-size: 11px; color: {{dim}}; }
+
+entry { background-color: {{surface-2}}; border: 1px solid {{line}}; border-radius: 0; color: {{ink}}; caret-color: {{red}}; padding: 6px 10px; min-height: 20px; }
+entry:focus { border-color: {{red}}; box-shadow: 0 0 0 1px {{red}}; }
+entry selection { background-color: {{wash}}; }
+button { background-image: none; background-color: transparent; border: 1px solid {{line}}; border-radius: 0; padding: 4px 12px; color: {{ink}}; }
+button:hover { background-color: {{red}}; border-color: {{red}}; }
+button:hover label { color: {{void}}; }
+button.flat { border-color: transparent; }
+button.on { border-color: {{red}}; color: {{red-2}}; }
+button.on label { color: {{red-2}}; }
+
+/* ───── launcher / command line ───── */
+.launcher { background-color: {{surface}}; border: 1px solid {{line-strong}}; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), {{hot-glow}}; }
+.cmd-prompt { color: {{red}}; font-weight: 800; font-size: 18px; margin-left: 14px; }
+.cmd-mode { background-color: {{ink}}; color: {{void}}; font-weight: 800; font-size: 11px; letter-spacing: 0.14em; padding: 2px 10px; margin-right: 12px; }
+.cmd-mode label { color: {{void}}; }
+.launcher entry { background-color: transparent; border: none; box-shadow: none; font-size: 18px; padding: 14px 10px; }
+.launcher entry:focus { border: none; box-shadow: none; }
+.launcher .results { border-top: 1px solid {{line}}; }
+.launcher row { padding: 7px 16px; }
+.match { color: {{red-2}}; font-weight: 800; }
+
+/* ───── quick settings ───── */
+.quick { background-color: {{surface}}; border: 1px solid {{line-strong}}; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7); }
+.quick .section { padding: 12px 16px; border-bottom: 1px solid {{line}}; }
+scale trough { background-color: {{line}}; min-height: 4px; border: none; border-radius: 0; }
+scale highlight { background-color: {{red}}; border: none; border-radius: 0; box-shadow: 0 0 8px {{red}}; }
+scale slider { background-color: {{ink}}; border: 1px solid {{ink}}; border-radius: 0; min-width: 10px; min-height: 18px; margin: -7px 0; }
+switch { background-color: {{line}}; border: 1px solid {{line-strong}}; border-radius: 0; }
+switch:checked { background-color: {{red}}; border-color: {{red}}; }
+switch slider { background-color: {{ink}}; border: none; border-radius: 0; }
+
+/* ───── the keys cheat sheet ───── */
+.keys { background-color: {{surface}}; border: 1px solid {{line-strong}}; }
+.keycap { border: 1px solid {{line-strong}}; border-bottom-width: 2px; padding: 1px 7px; font-size: 12px; color: {{ink}}; margin-right: 4px; }
+.group-title { color: {{red-2}}; font-size: 11px; letter-spacing: 0.14em; margin-top: 10px; }
+
+scrollbar { background-color: transparent; border: none; }
+scrollbar slider { background-color: {{mute}}; border-radius: 0; min-width: 4px; min-height: 24px; }
+tooltip { background-color: {{surface}}; border: 1px solid {{line-strong}}; }
