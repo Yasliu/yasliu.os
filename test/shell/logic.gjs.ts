@@ -3,6 +3,8 @@ import GLib from 'gi://GLib';
 import { calc, formatNumber } from '../../shell/src/logic/calc.js';
 import { dayProgress, hm } from '../../shell/src/logic/clock.js';
 import { fuzzy, rank } from '../../shell/src/logic/fuzzy.js';
+import { highlight, parseInput, POWER } from '../../shell/src/logic/launcher.js';
+import { parseBluetooth, parseBrightness, parseDnd, parseProfile, parseRadio, parseWifi, parseWpctl } from '../../shell/src/logic/quick.js';
 import { cpuPercent, bytes, parseCpu, parseMem, parseNet, topByMemory } from '../../shell/src/logic/system.js';
 import { daylight, subsolar } from '../../shell/src/logic/sun.js';
 import { add, makeNow, nowTask, parseTasks, remove, toggle } from '../../shell/src/logic/tasks.js';
@@ -75,5 +77,24 @@ check('day: 0% before the day starts', dayProgress(at(6), '07:00', '23:00').pct 
 check('day: 50% at 15:00, with 8h left', dayProgress(at(15), '07:00', '23:00').pct === 50 && hm(dayProgress(at(15), '07:00', '23:00').minutesLeft) === '8h00m');
 check('day: not late at 22:59, late and capped at 23:30', !dayProgress(at(22, 59), '07:00', '23:00').late && dayProgress(at(23, 30), '07:00', '23:00').late && dayProgress(at(23, 30), '07:00', '23:00').pct === 100);
 check('day: the block bar has seven cells', [...dayProgress(at(15), '07:00', '23:00').text].length === 7 && dayProgress(at(15), '07:00', '23:00').text === '▰▰▰▰▱▱▱');
+
+// ── the command line grammar ──
+const pi = (s: string) => JSON.stringify(parseInput(s));
+check('launcher: plain text searches apps', pi('vsc') === '{"mode":"apps","query":"vsc"}');
+check('launcher: "w " searches windows, "c " the clipboard, "t " adds a task, "p " is power', parseInput('w brave').mode === 'windows' && parseInput('c foo').mode === 'clipboard' && parseInput('t buy milk').query === 'buy milk' && parseInput('p ').mode === 'power');
+check('launcher: "=" is the calculator, with or without a space', parseInput('=1+2').mode === 'calc' && parseInput('= 1 + 2').query === '1 + 2');
+check('launcher: a word that merely starts with a prefix letter is still an app search', parseInput('word').mode === 'apps' && parseInput('print').mode === 'apps' && parseInput('wb').mode === 'apps');
+check('launcher: leading space is ignored', parseInput('  w x').mode === 'windows');
+check('launcher: highlighting wraps the matched letters', highlight('abc', [0, 2], '<b>', '</b>') === '<b>a</b>b<b>c</b>', highlight('abc', [0, 2], '<b>', '</b>'));
+check('launcher: highlighting escapes markup in a hostile window title', !highlight('<script>&"x"', [1]).includes('<script>') && highlight('a<b', []) === 'a&lt;b');
+check('launcher: logging out and powering off ask twice; locking does not', POWER.find((p) => p.id === 'poweroff')!.confirm && POWER.find((p) => p.id === 'logout')!.confirm && !POWER.find((p) => p.id === 'lock')!.confirm);
+
+// ── quick settings parsers (sample output in each tool's real format) ──
+check('wpctl: volume', parseWpctl('Volume: 0.45\n')?.volume === 0.45 && parseWpctl('Volume: 0.45 [MUTED]\n')?.muted === true && parseWpctl('garbage') === null);
+check('brightnessctl: percentage is the fourth field', parseBrightness('amdgpu_bl0,backlight,102,40%,255\n') === 40 && parseBrightness('') === null);
+const wifi = parseWifi('*:Home Net:78:WPA2\n:Cafe\\:Free:45:\n::50:WPA2\n:Home Net:90:WPA2\n:Neighbour:30:WPA1 WPA2\n');
+check('nmcli: in-use network first, strongest copy kept, hidden ones dropped', wifi.length === 3 && wifi[0].ssid === 'Home Net' && wifi[0].inUse && wifi[0].signal === 78, JSON.stringify(wifi));
+check('nmcli: an escaped colon in a name survives, and open networks are not "secure"', wifi.some((n) => n.ssid === 'Cafe:Free' && !n.secure) && wifi.find((n) => n.ssid === 'Neighbour')!.secure, JSON.stringify(wifi));
+check('radio, bluetooth, do-not-disturb, power profile', parseRadio('enabled\n') && !parseRadio('disabled') && parseBluetooth('Controller AA\n\tPowered: yes\n') && !parseBluetooth('Powered: no') && parseDnd('default\ndo-not-disturb\n') && !parseDnd('default\n') && parseProfile('balanced\n') === 'balanced' && parseProfile('weird') === null);
 
 print(JSON.stringify(results));

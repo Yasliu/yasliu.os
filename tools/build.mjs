@@ -523,6 +523,13 @@ export const workspaces = ${JSON.stringify(ws.map((w) => ({ n: w.n, name: w.name
 `;
 }
 
+function shellBinds() {
+  return `${header('//')}
+export interface Bind { group: string; keys: string; what: string }
+export const binds: Bind[] = ${JSON.stringify(T.binds.map((b) => ({ group: b.group, keys: b.keys, what: b.what })), null, 2)};
+`;
+}
+
 function fromTemplate(file) {
   let css = readFileSync(join(ROOT, file), 'utf8');
   css = css.replace(/\{\{([\w.\-]+)\}\}/g, (_, key) => {
@@ -553,6 +560,7 @@ files.set('mako/config', mako());
 files.set('swaylock/config', swaylock());
 files.set('vscode-yasliu-dark/themes/yasliu-dark/yasliu-dark-color-theme.json', vscode());
 files.set('shell/src/tokens.ts', shellTokens());
+files.set('shell/src/binds.ts', shellBinds());
 if (existsSync(join(ROOT, 'shell/data/style.tmpl.css'))) files.set('shell/data/style.css', fromTemplate('shell/data/style.tmpl.css'));
 
 let drift = 0;

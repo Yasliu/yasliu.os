@@ -68,5 +68,12 @@ const lines = r.stdout.trim().split('\n').map(json);
 ok(lines.length === 4 && lines[0].text === 'NORMAL' && lines[1].text === 'RESIZE' && lines[2].text === 'NORMAL', 'mode (sway): NORMAL → RESIZE → NORMAL', r.stdout);
 ok(lines[3]?.text === 'WE IRD"MODE', 'mode (sway): an odd mode name is still valid JSON', r.stdout);
 
+// ── the keys sheet only lists keys that are really bound ──
+const tokens = JSON.parse(readFileSync(join(ROOT, 'tokens/tokens.json'), 'utf8'));
+const swayCfg = readFileSync(join(ROOT, 'sway/config'), 'utf8');
+const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\$]/g, '\\$&');
+const unbound = tokens.binds.filter((b) => b.sway && !new RegExp(`^bindsym(?: --[\\w-]+)* ${escapeRe(b.sway)} `, 'm').test(swayCfg)).map((b) => b.keys);
+ok(unbound.length === 0, 'keys sheet: every documented key is bound in sway/config', unbound.join(', '));
+
 console.log(failed ? `\n${failed} script test(s) failed` : '\nall script tests passed');
 process.exit(failed ? 1 : 0);
