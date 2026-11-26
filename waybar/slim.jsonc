@@ -1,0 +1,14 @@
+{
+  "output": "HDMI-1 eDP-1",
+  "height": 32,
+  "position": "top",
+  "spacing": 0,
+  "reload_style_on_change": true,
+  "modules-left": ["custom/liu", "custom/mode", "hyprland/workspaces", "custom/focuspath"],
+  "modules-right": ["clock"],
+  "custom/liu": { "format": " \u5218 ", "tooltip": false },
+  "custom/mode": { "exec": "~/.config/yasliu-os/scripts/mode.sh", "return-type": "json", "interval": 1, "tooltip": false },
+  "hyprland/workspaces": { "format": "{name}", "on-click": "activate", "tooltip": false },
+  "custom/focuspath": { "exec": "~/.config/yasliu-os/scripts/focus-path.sh", "return-type": "json", "interval": 1, "max-length": 30 },
+  "clock": { "format": "{:%a %d %b  %I:%M %p}" }
+}
