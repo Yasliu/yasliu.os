@@ -1,0 +1,14 @@
+{
+  "name": "yasliu-dark",
+  "displayName": "yasliu dark",
+  "description": "The yasliu.com palette as a VS Code theme",
+  "version": "0.1.0",
+  "publisher": "Yasliu",
+  "engines": {"vscode": "^1.70.0"},
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      {"label": "yasliu dark", "uiTheme": "vs-dark", "path": "./themes/yasliu-dark/yasliu-dark-color-theme.json"}
+    ]
+  }
+}

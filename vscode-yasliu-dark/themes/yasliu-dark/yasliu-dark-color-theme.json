@@ -1,0 +1,34 @@
+{
+  "name": "yasliu dark",
+  "colors": {
+    "editor.background": "#040404",
+    "editor.foreground": "#ECE8E4",
+    "editor.selectionBackground": "#2B0D0D",
+    "editorCursor.foreground": "#FF2B2B",
+    "editorLineNumber.foreground": "#4B4844",
+    "editorLineNumber.activeForeground": "#8D8984",
+    "editorIndentGuide.background1": "#222222",
+    "editorWidget.background": "#080808",
+    "editorWidget.border": "#222222",
+    "sideBar.background": "#040404",
+    "sideBar.border": "#222222",
+    "statusBar.background": "#FF2B2B",
+    "statusBar.foreground": "#040404",
+    "tab.activeBorderTop": "#FF2B2B",
+    "tab.inactiveBackground": "#040404",
+    "titleBar.activeBackground": "#040404",
+    "titleBar.activeForeground": "#ECE8E4",
+    "terminal.background": "#040404",
+    "terminal.foreground": "#ECE8E4",
+    "terminalCursor.foreground": "#FF2B2B"
+  },
+  "tokenColors": [
+    {"scope": ["comment"], "settings": {"foreground": "#66625D", "fontStyle": "italic"}},
+    {"scope": ["keyword", "storage.type"], "settings": {"foreground": "#FF5A4D"}},
+    {"scope": ["string"], "settings": {"foreground": "#FFD9A6"}},
+    {"scope": ["constant.numeric"], "settings": {"foreground": "#FFD34E"}},
+    {"scope": ["punctuation"], "settings": {"foreground": "#85807A"}},
+    {"scope": ["entity.name.function", "support.function"], "settings": {"foreground": "#ECE8E4"}},
+    {"scope": ["variable", "entity.name.variable"], "settings": {"foreground": "#C4C0BB"}}
+  ]
+}
