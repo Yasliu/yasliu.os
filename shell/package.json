@@ -1,0 +1,31 @@
+{
+  "name": "yasliu-shell",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "The yasliu.os shell: one GJS + GTK3 + layer-shell app (dashboard, command line, tasks, quick settings, the dial).",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "bundle": "esbuild src/main.ts --bundle --format=esm --platform=neutral --external:gi://* --external:cairo --external:system --outfile=dist/shell.js --log-level=warning",
+    "build": "node ../tools/build.mjs && npm run typecheck && npm run bundle",
+    "test": "node ../tools/build.mjs --check && node ../test/hypr-lua.test.mjs && node ../test/scripts.test.mjs"
+  },
+  "devDependencies": {
+    "@girs/cairo-1.0": "^5.6.0",
+    "@girs/gdk-3.0": "^5.6.0",
+    "@girs/gdkpixbuf-2.0": "^5.6.0",
+    "@girs/gio-2.0": "^5.6.0",
+    "@girs/gjs": "^4.9.0",
+    "@girs/glib-2.0": "^5.6.0",
+    "@girs/gobject-2.0": "^5.6.0",
+    "@girs/gtk-3.0": "^5.6.0",
+    "@girs/gtklayershell-0.1": "^5.6.0",
+    "@girs/nm-1.0": "^5.6.0",
+    "@girs/pango-1.0": "^5.6.0",
+    "@girs/pangocairo-1.0": "^5.6.0",
+    "@girs/upowerglib-1.0": "^5.6.0",
+    "esbuild": "^0.25.12",
+    "fengari": "^0.1.5",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,2 +1,6 @@
+node_modules/
+dist/
 *.swp
 __pycache__/
+.shots/
+assets/wallpaper.png

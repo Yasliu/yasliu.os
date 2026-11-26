@@ -1,14 +1,20 @@
 #!/bin/sh
-# Day progress 07:00-23:00 (spec Q10 default) in block characters.
-start=$(date -d "07:00" +%s); end=$(date -d "23:00" +%s); now=$(date +%s)
-[ "$now" -lt "$start" ] && now=$start
-[ "$now" -gt "$end" ] && now=$end
-pct=$(( (now - start) * 100 / (end - start) ))
-filled=$(( pct / 15 )); [ "$filled" -gt 7 ] && filled=7
-bar=""
-i=0
-while [ $i -lt 7 ]; do
-  if [ $i -lt $filled ]; then bar="$bar\u25b0"; else bar="$bar\u25b1"; fi
-  i=$((i+1))
+# How far through the waking day it is, in blocks. Bounds come from tokens/tokens.json (day.start, day.end).
+# After the end of the day the class turns "late" (amber): a nudge to sleep.
+. "$(dirname "$0")/lib.sh"
+start=$(jq -r .day.start "$TOKENS"); end=$(jq -r .day.end "$TOKENS")
+s=$(date -d "today $start" +%s); e=$(date -d "today $end" +%s); now=$(date +%s)
+cls=""; [ "$now" -ge "$e" ] && cls="late"
+[ "$now" -lt "$s" ] && now=$s
+[ "$now" -gt "$e" ] && now=$e
+pct=$(( (now - s) * 100 / (e - s) ))
+filled=$(( (pct * 7 + 50) / 100 ))
+bar=""; i=0
+while [ "$i" -lt 7 ]; do
+  if [ "$i" -lt "$filled" ]; then bar="${bar}▰"; else bar="${bar}▱"; fi
+  i=$((i + 1))
 done
-printf '{"text": "day %b %d%%"}\n' "$bar" "$pct"
+left=$(( (e - now) / 60 ))
+tip="${pct}% of the day · $((left / 60))h$(printf '%02d' $((left % 60)))m left"
+[ "$cls" = late ] && tip="past ${end}: time to wind down"
+jq -nc --arg t "day $bar $pct%" --arg c "$cls" --arg tip "$tip" '{text: $t, class: $c, tooltip: $tip}'

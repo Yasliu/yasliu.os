@@ -1,0 +1,138 @@
+{
+  "name": "full",
+  "height": 32,
+  "position": "top",
+  "spacing": 0,
+  "layer": "top",
+  "reload_style_on_change": true,
+  "custom/liu": {
+    "format": "刘",
+    "tooltip": false,
+    "on-click": "gapplication action os.yasliu.Shell toggle-dashboard",
+    "on-click-right": "gapplication action os.yasliu.Shell toggle-session"
+  },
+  "custom/mode": {
+    "exec": "~/.config/yasliu-os/scripts/mode-sway.sh",
+    "return-type": "json",
+    "tooltip": false
+  },
+  "clock": {
+    "format": "{:%a %d %b  %I:%M %p}",
+    "tooltip-format": "{:%A, %d %B %Y}",
+    "on-click": "gapplication action os.yasliu.Shell toggle-dashboard"
+  },
+  "sway/workspaces": {
+    "all-outputs": true,
+    "disable-scroll": true,
+    "format": "{icon}",
+    "format-icons": {
+      "1:code.ts": "code.ts",
+      "2:web.html": "web.html",
+      "3:chat.log": "chat.log",
+      "4:make.png": "make.png",
+      "5:tmp": "tmp"
+    },
+    "persistent-workspaces": {
+      "1:code.ts": [],
+      "2:web.html": [],
+      "3:chat.log": [],
+      "4:make.png": [],
+      "5:tmp": []
+    }
+  },
+  "sway/window": {
+    "format": "{app_id} — {title}",
+    "max-length": 44,
+    "on-click": "",
+    "rewrite": {
+      "^ — $": ""
+    }
+  },
+  "modules-left": [
+    "custom/liu",
+    "custom/mode",
+    "sway/workspaces",
+    "sway/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "custom/nowtask",
+    "custom/day",
+    "cpu",
+    "memory",
+    "network",
+    "pulseaudio",
+    "battery",
+    "tray"
+  ],
+  "custom/nowtask": {
+    "exec": "~/.config/yasliu-os/scripts/now-task.sh",
+    "return-type": "json",
+    "interval": 10,
+    "on-click": "gapplication action os.yasliu.Shell toggle-tasks",
+    "tooltip": true
+  },
+  "custom/day": {
+    "exec": "~/.config/yasliu-os/scripts/day-progress.sh",
+    "return-type": "json",
+    "interval": 60,
+    "on-click": "gapplication action os.yasliu.Shell toggle-dashboard"
+  },
+  "cpu": {
+    "format": "cpu {usage}%",
+    "interval": 2,
+    "tooltip": false
+  },
+  "memory": {
+    "format": "mem {percentage}%",
+    "interval": 2,
+    "tooltip": true,
+    "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used\nswap {swapUsed:0.1f} / {swapTotal:0.1f} GiB"
+  },
+  "network": {
+    "format-wifi": "",
+    "format-ethernet": "",
+    "format-disconnected": " off",
+    "tooltip-format-wifi": "{essid} {signalStrength}%",
+    "tooltip-format-ethernet": "{ifname}",
+    "on-click": "gapplication action os.yasliu.Shell toggle-quick"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": " mute",
+    "format-icons": {
+      "default": [
+        "",
+        ""
+      ]
+    },
+    "scroll-step": 5,
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "gapplication action os.yasliu.Shell toggle-quick",
+    "tooltip": false
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": " {capacity}%",
+    "format-full": " {capacity}%",
+    "format-icons": [
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "states": {
+      "warning": 30,
+      "critical": 10
+    },
+    "interval": 30,
+    "tooltip-format": "{timeTo}"
+  },
+  "tray": {
+    "icon-size": 14,
+    "spacing": 8
+  }
+}

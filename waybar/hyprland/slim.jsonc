@@ -1,0 +1,45 @@
+{
+  "name": "slim",
+  "height": 32,
+  "position": "top",
+  "spacing": 0,
+  "layer": "top",
+  "reload_style_on_change": true,
+  "custom/liu": {
+    "format": "刘",
+    "tooltip": false,
+    "on-click": "gapplication action os.yasliu.Shell toggle-dashboard",
+    "on-click-right": "gapplication action os.yasliu.Shell toggle-session"
+  },
+  "custom/mode": {
+    "exec": "~/.config/yasliu-os/scripts/mode-hypr.sh",
+    "return-type": "json",
+    "tooltip": false
+  },
+  "clock": {
+    "format": "{:%a %d %b  %I:%M %p}",
+    "tooltip-format": "{:%A, %d %B %Y}",
+    "on-click": "gapplication action os.yasliu.Shell toggle-dashboard"
+  },
+  "hyprland/workspaces": {
+    "all-outputs": true,
+    "format": "{name}",
+    "disable-scroll": true
+  },
+  "hyprland/window": {
+    "format": "{class} — {title}",
+    "max-length": 30,
+    "rewrite": {
+      "^ — $": ""
+    }
+  },
+  "modules-left": [
+    "custom/liu",
+    "custom/mode",
+    "hyprland/workspaces",
+    "hyprland/window"
+  ],
+  "modules-right": [
+    "clock"
+  ]
+}

@@ -1,68 +1,78 @@
-# Phase 0: get the compositor onto Zorin (the honest part)
+# Phase 0: getting a compositor onto Zorin
 
-Zorin OS 18.1 sits on Ubuntu 24.04, and **Hyprland is not in those repos**
-(verified on your machine: no apt candidate). Nothing below touches GNOME.
-GNOME stays your fallback at the login screen, plus a TTY (`Ctrl+Alt+F3`).
+Zorin OS 18.1 is Ubuntu 24.04 underneath. **Sway is in apt and is the route to take today.**
+Hyprland is a second track (section 4) and cannot be installed the casual way. Nothing here touches GNOME:
+at the login screen you pick *Sway* or *Zorin*, and Zorin is exactly as you left it.
 
-## 1. Install the apt side first (all packaged, no risk)
+## 1. Why Sway first (checked, not assumed)
+
+Hyprland's own build files list the minimum library versions it needs. Ubuntu 24.04 ships older ones:
+
+| Library | Hyprland 0.54 needs | Hyprland 0.57 needs | Ubuntu 24.04 has |
+|---|---|---|---|
+| libwayland (server) | >= 1.22.91 | >= 1.22.91 | 1.22.0 |
+| wayland-protocols | >= 1.45 | >= 1.49 | 1.45 |
+| libinput | >= 1.28 | >= 1.29 | 1.25 |
+| xkbcommon | >= 1.11 | >= 1.11 | 1.6 |
+| Lua | n/a (`.conf` config) | **5.5** | 5.4 |
+| aquamarine / hyprutils / hyprlang / hyprgraphics / hyprcursor | needed | needed | not packaged |
+
+libwayland and libinput are core GNOME libraries, so replacing them system-wide could break the fallback session.
+Any Hyprland route therefore needs an isolated prefix (Nix, or a private `--prefix` build). Sway 1.9 needs none of that.
+
+## 2. Install (all apt, all reversible)
 
 ```sh
-sudo apt install waybar mako-notifier wofi rofi swaybg swaylock swayidle \\
-  kanshi wlogout cliphist grim slurp brightnessctl playerctl wl-clipboard \\
-  foot kitty alacritty fonts-noto-cjk meson ninja-build valac gcc-14 jq \\
-  network-manager-gnome blueman curl git build-essential cmake
+sudo apt install sway swaybg swayidle swaylock waybar mako-notifier foot \
+  grim slurp wl-clipboard cliphist brightnessctl playerctl jq socat libnotify-bin \
+  xdg-desktop-portal-wlr xdg-desktop-portal-gtk policykit-1-gnome network-manager-gnome blueman \
+  gjs gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 libgtk-layer-shell0 gir1.2-nm-1.0 gir1.2-upowerglib-1.0 \
+  python3-pil fonts-noto-cjk curl git
 ```
 
-## 2. Hyprland itself. Three routes, in order of preference
+Every package above was checked against the 24.04 index on your machine. `node` and `npm` you already have.
 
-**Route A, source build (the wiki path).** Install gcc-14, then build
-Hyprland's helper libraries (aquamarine, hyprutils, hyprlang, hyprcursor,
-hyprgraphics, hyprwayland-scanner) and Hyprland itself from the official
-repos: <https://wiki.hyprland.org/Getting-Started/Installation/>. On 24.04
-several of those helper libraries are also not in apt, which is why the
-build takes a while. `cmake --install` puts a `Hyprland.desktop` session
-file in place, which is what makes it appear at the login screen.
+## 3. Apply this repo
 
-**Route B, a third-party package source.** Some community repos package
-Hyprland for 24.04. Only use one you can verify (check the maintainer and
-the issues page before trusting it). Unverified by me; your call.
+```sh
+git clone https://github.com/Yasliu/yasliu.os.git && cd yasliu.os
+./install.sh                  # builds the shell app, copies to ~/.config/yasliu-os, links the configs
+```
 
-**Route C, Nix (isolated, leaves Ubuntu alone).** Install Nix and run
-Hyprland from nixpkgs. Heavier conceptually, but it cannot damage the
-system and makes rollbacks trivial.
+Log out, choose **Sway** (the gear icon on the login screen), log in.
+To undo: `./install.sh --uninstall` restores any file it backed up.
 
-**The hedge: Sway.** `apt install sway` works on 24.04 and every config in
-this repo runs on it unchanged except three IPC calls (workspaces, submap,
-cursor position). If Hyprland fights you for more than an evening, run Sway
-for a week and revisit.
+## 4. Before you rely on it: the screen-share test (spec risk R2)
 
-## 3. Before daily use: the screen-share test (spec risk R2)
-
-Your Meet/Slack/Discord/OBS are flatpaks. Under Wayland they need a working
-portal; the Hyprland one (`xdg-desktop-portal-hyprland`) is also a source
-build. Test, in this order, before you commit a workday:
+Your Meet, Slack, Discord and OBS are flatpaks. Under Wayland they need the portal that matches the compositor.
+For Sway that is `xdg-desktop-portal-wlr` (installed above). Test, in this order, **before** a workday:
 
 1. Join a Meet call and share a window, then a screen.
 2. Share your screen from Slack.
 3. Share from Discord.
 4. Record one minute in OBS with a window source.
 
-If any fails, keep GNOME for meetings; the sessions coexist.
+If any of these fail, use the Zorin session for meetings; the two sessions coexist.
 
-## 4. Recovery plan
+## 5. Hyprland (later, optional)
 
-- Login screen: pick **Zorin** instead of Hyprland. Nothing changed.
-- Black screen or crash: `Ctrl+Alt+F3` gives a TTY; `sudo apt remove hyprland`
-  or just log in as GNOME and delete `~/.config/hypr/hyprland.conf`.
-- GDM stays stock (accepted, spec Q21).
+`hypr/hyprland.lua` is generated and kept current against the Hyprland 0.57 API (`node test/hypr-lua.test.mjs`
+checks every call against the wiki), but **it has never run on a real Hyprland**. When you want it:
 
-## 5. Apply this repo
+- **Nix (recommended).** Install Nix, run Hyprland from nixpkgs. It brings its own wayland, libinput, xkbcommon and Lua, and cannot damage the system.
+- **Private prefix.** Build wayland, wayland-protocols, libinput, xkbcommon, Lua 5.5, then hyprutils, hyprlang, aquamarine, hyprgraphics, hyprcursor, then Hyprland, all into `~/.local/yasliu-prefix`, and start it with `PKG_CONFIG_PATH` and `LD_LIBRARY_PATH` pointing there. An evening or two, and it needs gcc-14.
 
-```sh
-git clone https://github.com/Yasliu/yasliu.os.git
-cd yasliu.os
-./install.sh
-```
+The shell app and the bar already speak both compositors.
 
-Then log out, pick **Hyprland** (or **Sway**, the config works for both),
-and run the Phase 0 checklist above.
+## 6. Recovery
+
+- Login screen: pick **Zorin**. Nothing changed.
+- Black screen after login: `Ctrl+Alt+F3` for a TTY, then `./install.sh --uninstall`.
+- GDM stays stock (accepted: theming it would touch GNOME).
+
+## 7. What the installer does and does not touch
+
+Touches: `~/.config/yasliu-os/`, links in `~/.config/{sway,hypr,foot,swaylock}/`, `~/.local/share/fonts/Doto.ttf`, and
+`~/.vscode/extensions/yasliu.yasliu-dark-0.1.0` (a link).
+A file already at a link location is moved to `<name>.yasliu-backup`.
+Never touches: dconf, gsettings, `~/.config/gtk-3.0`, `~/.config/gtk-4.0`, anything of GNOME's. The browser is left completely stock.

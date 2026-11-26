@@ -1,46 +1,96 @@
 #!/usr/bin/env python3
-# renders assets/wallpaper.png from the spec's mood: void, red glow off the top edge, grid floor, embers, scanlines
-from PIL import Image, ImageDraw, ImageFilter
-import random, sys, os
+"""Renders assets/wallpaper.png: the portfolio's backdrop as a still. Void black, a red glow from the top edge,
+a perspective grid floor, a few embers, a vignette and a whisper of scanlines. No animation: a wallpaper is
+mostly covered by windows, and an animated one costs battery for nothing.
+
+    python3 scripts/make-wallpaper.py [WIDTH HEIGHT] [OUT.png]      (default 1920 1080, assets/wallpaper.png)
+
+Colours come from tokens/tokens.json. Needs Pillow (apt: python3-pil).
+"""
+import json
+import os
+import random
+import sys
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+tokens = json.load(open(os.path.join(ROOT, "tokens", "tokens.json")))
+hexrgb = lambda h: tuple(int(h.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4))
+
+args = [a for a in sys.argv[1:]]
+out = next((a for a in args if a.endswith(".png")), os.path.join(ROOT, "assets", "wallpaper.png"))
+nums = [int(a) for a in args if a.isdigit()]
+W, H = (nums + [1920, 1080])[:2] if len(nums) >= 2 else (1920, 1080)
+
+VOID = hexrgb(tokens["palette"]["void"])
+RED = hexrgb(tokens["palette"]["red"])
+GLOW = (255, 30, 36)
 random.seed(11)
-W, H = 1920, 1080
-img = Image.new("RGB", (W, H), (4, 4, 4))
-glow = Image.new("L", (W, H), 0)
-gd = ImageDraw.Draw(glow)
-maxr = int(H * 1.05); cx, cy = W // 2, int(-H * 0.12)
-for r in range(maxr, 0, -4):
-    a = int(255 * max(0.0, 1 - r / maxr) ** 1.6 * 0.55)
-    gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=a)
-img = Image.composite(Image.new("RGB", (W, H), (255, 30, 36)), img, glow)
-d = ImageDraw.Draw(img)
+
+img = Image.new("RGBA", (W, H), VOID + (255,))
+
+# A red glow from above the top edge: a radial gradient, brightest at its centre, shaped by a curve.
+gw, gh = int(W * 0.95), int(H * 1.25)
+radial = ImageOps.invert(Image.radial_gradient("L").resize((gw, gh), Image.BICUBIC))
+# the gradient is still ~30% bright at the middle of its edges, so fade to zero by then or the box shows
+mask = radial.point(lambda v: int(((max(0.0, v - 80) / 175) ** 2.0) * 255 * 0.55))
+canvas = Image.new("L", (W, H), 0)
+canvas.paste(mask, (W // 2 - gw // 2, int(-H * 0.06) - gh // 2))
+glow = Image.new("RGBA", (W, H), GLOW + (255,))
+glow.putalpha(canvas)
+img.alpha_composite(glow)
+
+# The grid floor: horizontal lines bunching toward the horizon, verticals running to a vanishing point.
+grid = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+d = ImageDraw.Draw(grid)
 horizon = int(H * 0.55)
-for i in range(1, 26):
-    t = (i / 26) ** 1.7
+vp = W // 2
+for i in range(1, 27):
+    t = (i / 27) ** 1.7
     y = horizon + int((H - horizon) * t)
-    a = int(255 * 0.32 * min(1.0, t * 1.4))
-    d.line([(0, y), (W, y)], fill=(255, 43, 43, a)); d.line([(0, y + 1), (W, y + 1)], fill=(255, 43, 43, a // 2))
-vpx = W // 2
+    a = int(255 * 0.30 * min(1.0, t * 1.5))
+    d.line([(0, y), (W, y)], fill=RED + (a,), width=1)
 for k in range(-14, 15):
     x_end = W // 2 + k * 160
-    for s in range(1, 30):
-        t1 = (s / 30) ** 1.7; t2 = ((s + 1) / 30) ** 1.7
-        y1 = horizon + int((H - horizon) * t1); y2 = horizon + int((H - horizon) * t2)
-        x1 = vpx + int((x_end - vpx) * ((y1 - horizon) / (H - horizon)) ** 1.3)
-        x2 = vpx + int((x_end - vpx) * ((y2 - horizon) / (H - horizon)) ** 1.3)
-        d.line([(x1, y1), (x2, y2)], fill=(255, 43, 43, 60))
-embers = Image.new("L", (W, H), 0); ed = ImageDraw.Draw(embers)
-for _ in range(46):
-    x = random.randint(0, W); y = random.randint(int(H * 0.25), H - 30)
-    r = random.choice([1, 1, 1, 2]); a = random.randint(70, 170)
-    ed.ellipse([x - r, y - r, x + r, y + r], fill=a)
-img = Image.composite(Image.new("RGB", (W, H), (255, 43, 43)), img, embers)
-vig = Image.new("L", (W, H), 0); vd = ImageDraw.Draw(vig)
-vd.ellipse([-W // 4, -H // 6, W + W // 4, H + H // 6], fill=255)
-vig = vig.filter(ImageFilter.GaussianBlur(220))
-img = Image.composite(img, Image.new("RGB", (W, H), (0, 0, 0)), vig)
-d = ImageDraw.Draw(img)
+    pts = []
+    for s in range(0, 31):
+        t = (s / 30) ** 1.7
+        y = horizon + int((H - horizon) * t)
+        x = vp + int((x_end - vp) * ((y - horizon) / (H - horizon)) ** 1.3)
+        pts.append((x, y))
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        a = int(255 * 0.22 * min(1.0, ((y1 - horizon) / (H - horizon)) * 2))
+        d.line([(x1, y1), (x2, y2)], fill=RED + (a,), width=1)
+img.alpha_composite(grid.filter(ImageFilter.GaussianBlur(0.4)))
+
+# Embers.
+em = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+ed = ImageDraw.Draw(em)
+for _ in range(max(24, W * H // 45000)):
+    x, y = random.randint(0, W), random.randint(int(H * 0.2), H - 24)
+    r = random.choice([1, 1, 1, 2])
+    a = random.randint(70, 170)
+    col = RED if random.random() < 0.55 else (236, 232, 228)
+    ed.ellipse([x - r, y - r, x + r, y + r], fill=col + (a,))
+img.alpha_composite(em)
+
+# Vignette: darken the corners, keep the centre.
+vig = Image.new("L", (W, H), 0)
+ImageDraw.Draw(vig).ellipse([-W // 4, -H // 5, W + W // 4, H + H // 5], fill=255)
+vig = vig.filter(ImageFilter.GaussianBlur(max(W, H) // 9))
+dark = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+dark.putalpha(ImageChops.invert(vig).point(lambda v: int(v * 0.75)))
+img.alpha_composite(dark)
+
+# Scanlines: one faint line in three.
+sc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+sd = ImageDraw.Draw(sc)
 for y in range(0, H, 3):
-    d.line([(0, y), (W, y)], fill=(8, 8, 8))
-out = os.path.join(os.path.dirname(__file__), "..", "assets", "wallpaper.png")
-img.save(out, optimize=True)
-print("wallpaper rendered ->", os.path.normpath(out))
+    sd.line([(0, y), (W, y)], fill=(255, 255, 255, 5))
+img.alpha_composite(sc)
+
+os.makedirs(os.path.dirname(out), exist_ok=True)
+img.convert("RGB").save(out, optimize=True)
+print("wallpaper rendered ->", out, f"({W}x{H})")

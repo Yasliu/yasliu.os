@@ -1,38 +1,52 @@
 # yasliu.os
 
-My Zorin OS desktop, rebuilt as the interface of my portfolio
-([yasliu.com](https://yasliu.com) / [repo](https://github.com/Yasliu/yasliu---portfolio-redesign)):
-black, red, mono type, sheets as workspaces, panels that earn their pixels.
+My Zorin OS desktop, rebuilt as the interface of my portfolio ([yasliu.com](https://yasliu.com)):
+black, red, mono type, the 刘, sheets as workspaces, panels that earn their pixels.
 
-**Status: Phase 1 configs drafted, not yet installed on the machine.**
-The full design spec lives in [`docs/design-spec.md`](docs/design-spec.md);
-it was written for this project by the chat that built the portfolio.
+**Status:** Phase 1 (bar, terminal, notifications, lock, wallpaper) reviewed and fixed against the real
+Sway 1.9 and Hyprland 0.57 APIs; tested with fakes, **not yet run on the real machine**. Phase 2 (the shell app) in progress.
+See [`docs/DESIGN.md`](docs/DESIGN.md) for the decisions and [`install/PHASE0.md`](install/PHASE0.md) for how to install.
 
-## What's here
+## The one rule: tokens are the source of truth
+
+`tokens/tokens.json` holds every colour, font, monitor and workspace. `node tools/build.mjs` turns it into
+**every** config below. Generated files say so in their first line; never edit them by hand.
+`node tools/build.mjs --check` fails if one has drifted.
+
+| Generated | From the tokens |
+|---|---|
+| `sway/config` | outputs, workspaces and their screens, app placement, colours, keys |
+| `hypr/hyprland.lua` | the same, for Hyprland >= 0.55 (Lua config) |
+| `waybar/{sway,hyprland}/{full,slim}.jsonc`, `waybar/style.css` | the bar |
+| `foot/foot.ini`, `mako/config`, `swaylock/config` | terminal, notifications, lock screen |
+| `vscode-yasliu-dark/` | the VS Code theme |
+| `shell/data/style.css`, `shell/src/tokens.ts` | the shell app's look |
+
+## Layout
 
 | Path | What it is |
 |---|---|
-| `tokens/` | The single source of truth: palette, ANSI 16, type scale, layout numbers |
-| `hypr/` | Hyprland config: master layout, 6 px gaps, hairline borders, named workspaces (`code.ts`, `web.html`, `chat.log`, `make.png`, `tmp`), keybinds, idle/lock |
-| `waybar/` | The 32 px bar (full variant for the primary screen, slim for the other two) + the mode chip (`NORMAL`/`RESIZE`/`COMMAND`) |
-| `scripts/` | Now-task, day progress (07:00-23:00), focus path, mode chip, wallpaper renderer |
-| `foot/`, `mako/`, `kanshi/` | Terminal theme, notifications, monitor roles + scales |
-| `vscode-yasliu-dark/` | The portfolio's syntax colours as a VS Code theme |
-| `install/PHASE0.md` | The honest part: getting Hyprland onto Ubuntu 24.04, screen-share tests, recovery |
+| `tokens/` `tools/` | the source of truth and the generator |
+| `sway/` `hypr/` | compositor configs (Sway is the daily driver, Hyprland the later track) |
+| `waybar/` | the 32 px bar: full on the primary screen, slim on the others |
+| `scripts/` | now-task, day progress, mode chip (event driven), bars, lock, idle, scratch terminal, screenshot, wallpaper |
+| `shell/` | the one app (TypeScript on GJS + GTK3 + layer-shell): dashboard, command line, tasks, quick settings, the dial |
+| `test/` | the Lua API check for the Hyprland config, and the script tests |
+| `install.sh` `install/PHASE0.md` | installer (reversible) and the install guide |
 
-## Principles (from the spec)
+## Working on it
 
-1. Windows are the product; shell chrome stays under ~3% of the pixels.
-2. Fast on the hot path: <= 120 ms, no overshoot.
-3. Red is for "this one" (focus, now); alarms invert (red block, black text).
-4. Every glyph earns its place; no fake data anywhere.
-5. Fully reversible: pick Zorin at the login screen and nothing changed.
+```sh
+cd shell && npm ci
+npm test          # generated files match the tokens + the Hyprland Lua is real API + the scripts behave
+npm run build     # generate, typecheck, bundle to shell/dist/shell.js
+```
 
-## Roadmap
+## Principles
 
-- [x] Phase 0 guide (Hyprland install + tests)
-- [x] Phase 1 configs: bar, terminals, notifications, lock, wallpaper
-- [ ] Phase 1 on hardware: screen-share test, 3 working days, battery check
-- [ ] Phase 2: the AGS app (day line, command line, tasks, dashboard, quick settings)
-- [ ] Phase 2: the dial, a desktop-native version of the portfolio's rolling wheel
-- [ ] Phase 3: gtklock screen, calm mode
+1. Windows are the product; shell chrome stays under about 3% of the pixels.
+2. Fast on the hot path (<= 120 ms, no warp). Spectacle only when summoned.
+3. Red is for "this one" (focus, now). Alarms invert: red block, black text.
+4. Real or labelled: no fake data anywhere.
+5. The browser is left completely stock. Everything else is themed.
+6. Reversible: pick Zorin at the login screen and nothing changed.

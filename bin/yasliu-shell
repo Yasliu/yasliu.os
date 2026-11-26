@@ -1,0 +1,7 @@
+#!/bin/sh
+# Starts the shell app (dashboard, command line, tasks, quick settings, the dial).
+# gtk-layer-shell must be loaded before libwayland-client, so a GJS app has to preload it.
+OS="${YASLIU_OS:-$HOME/.config/yasliu-os}"
+lib=$(ldconfig -p 2>/dev/null | awk '/libgtk-layer-shell\.so\.0/ { print $NF; exit }')
+[ -n "$lib" ] && export LD_PRELOAD="$lib${LD_PRELOAD:+:$LD_PRELOAD}"
+exec gjs -m "$OS/shell/dist/shell.js" "$@"
