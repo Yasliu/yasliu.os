@@ -518,6 +518,7 @@ export const layout = ${JSON.stringify(T.layout)} as const;
 export const day = ${JSON.stringify(T.day)} as const;
 export const clock = ${JSON.stringify(T.clock)} as const;
 export const primaryOutput = ${JSON.stringify(primary)};
+export const roles = ${JSON.stringify(Object.fromEntries(Object.entries(T.outputs.list).map(([k, v]) => [k, v.role])))} as Record<string, string>;
 export const workspaces = ${JSON.stringify(ws.map((w) => ({ n: w.n, name: w.name, full: wsName(w), icon: w.icon, home: w.home })), null, 2)} as const;
 `;
 }

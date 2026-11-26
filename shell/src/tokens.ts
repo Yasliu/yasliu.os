@@ -24,6 +24,7 @@ export const layout = {"bar_height":32,"gaps_in":6,"gaps_out":8,"radius":0,"dash
 export const day = {"start":"07:00","end":"23:00"} as const;
 export const clock = {"hour12":true} as const;
 export const primaryOutput = "DP-2";
+export const roles = {"HDMI-A-1":"stage","DP-2":"terminal","eDP-1":"comms"} as Record<string, string>;
 export const workspaces = [
   {
     "n": 1,
