@@ -1,0 +1,15 @@
+/* yasliu.os tokens. Edit tokens/tokens.json, not this. */
+:root {
+  --void: #040404;      --surface: #080808;   --surface-2: #101010;
+  --line: #222222;      --line-strong: #3B3B3B; --line-hot: #8E1919;
+  --ember: #3A0508;     --wash: #2B0D0D;
+  --ink: #ECE8E4;       --ink-2: #C4C0BB;
+  --dim: #8D8984;       --mute: #4B4844;
+  --red: #FF2B2B;       --red-2: #FF5A4D;
+  --amber: #FFD34E;     --green: #7DFF9B;     --blue: #6AA8FF;
+  --font-body: "JetBrains Mono"; --font-icons: "JetBrainsMono Nerd Font";
+  --font-display: "Doto";
+  --text-glow: 0 0 14px rgba(255,43,43,.6);
+  --hot-glow: 0 0 24px rgba(255,43,43,.28);
+  --scanlines: repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px);
+}
